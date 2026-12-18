@@ -2213,6 +2213,95 @@ html[lang="th"] .about-gallery-toggle{letter-spacing:0;font-size:.88rem}
   .about-carousel-track.is-moving{will-change:auto}
 }
 
+
+/* v55 — luxe, toegankelijke fotoviewer voor About us. Geen externe libraries. */
+.about-photos .about-photo[role="button"]{cursor:zoom-in}
+.about-photos .about-photo[role="button"]:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px;
+}
+.photo-lightbox[hidden]{display:none!important}
+.photo-lightbox{
+  position:fixed;inset:0;z-index:6500;
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(.65rem,2vw,1.5rem);
+  isolation:isolate;
+}
+.photo-lightbox-backdrop{
+  position:absolute;inset:0;
+  background:rgba(22,18,24,.92);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.photo-lightbox-dialog{
+  position:relative;z-index:1;
+  width:100%;height:100%;max-width:1150px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(.75rem,2vh,1.4rem);color:#fff;
+  outline:none;
+}
+.photo-lightbox-close{
+  position:absolute;top:0;right:0;z-index:3;
+  display:grid;place-items:center;
+  width:2.9rem;height:2.9rem;
+  border:1px solid rgba(255,255,255,.32);border-radius:50%;
+  background:rgba(255,253,252,.11);color:#fff;
+  font:inherit;cursor:pointer;touch-action:manipulation;
+}
+.photo-lightbox-close svg,
+.photo-lightbox-nav button svg{
+  width:1.35rem;height:1.35rem;
+  stroke:currentColor;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.photo-lightbox-close:hover,.photo-lightbox-close:focus-visible,
+.photo-lightbox-nav button:hover,.photo-lightbox-nav button:focus-visible{
+  background:rgba(255,255,255,.23);border-color:rgba(255,255,255,.70);
+}
+.photo-lightbox-frame{
+  max-width:min(100%,960px);
+  max-height:calc(100% - 5.2rem);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(.35rem,1vw,.65rem);
+  background:#fffdfb;
+  box-shadow:0 12px 45px rgba(0,0,0,.4);
+  touch-action:pan-y;
+  user-select:none;
+}
+.photo-lightbox-img{
+  display:block;
+  width:auto;height:auto;
+  max-width:100%;max-height:calc(100dvh - 9.5rem);
+  object-fit:contain;
+  -webkit-user-drag:none;user-select:none;
+}
+.photo-lightbox-nav{
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(1.35rem,4vw,2.4rem);
+  min-height:2.85rem;
+}
+.photo-lightbox-nav button{
+  display:grid;place-items:center;
+  width:2.75rem;height:2.75rem;
+  border:1px solid rgba(255,255,255,.32);border-radius:50%;
+  background:rgba(255,255,255,.10);color:#fff;
+  cursor:pointer;touch-action:manipulation;
+}
+.photo-lightbox-count{
+  min-width:5.7rem;text-align:center;
+  font-family:var(--serif);font-size:1.05rem;
+  letter-spacing:.12em;font-variant-numeric:tabular-nums;
+  color:#f0e9e4;
+}
+html.photo-lightbox-open{scrollbar-gutter:auto;overflow:hidden}
+@media (max-width:760px){
+  .photo-lightbox{padding:.75rem}
+  .photo-lightbox-close{top:0;right:0;width:2.8rem;height:2.8rem}
+  .photo-lightbox-img{max-height:calc(100dvh - 10.5rem)}
+  .photo-lightbox-frame{max-height:calc(100% - 6.5rem)}
+}
+@media (prefers-reduced-motion:reduce){
+  .photo-lightbox *{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -2436,6 +2525,24 @@ Loei 42000, Thailand</address><a class="map-link" href="https://www.google.com/m
 </div>
 </section>
 </main>
+
+<!-- Fotoviewer voor de roulerende About us-foto's. -->
+<div class="photo-lightbox" id="photoLightbox" hidden>
+  <div class="photo-lightbox-backdrop" id="photoLightboxBackdrop" aria-hidden="true"></div>
+  <section class="photo-lightbox-dialog" id="photoLightboxDialog" role="dialog" aria-modal="true" aria-labelledby="photoLightboxTitle" tabindex="-1">
+    <h2 class="sr-only" id="photoLightboxTitle">Enlarged photo</h2>
+    <button class="photo-lightbox-close" id="photoLightboxClose" type="button" aria-label="Close photo" title="Close photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+    <div class="photo-lightbox-frame" id="photoLightboxFrame">
+      <img class="photo-lightbox-img" id="photoLightboxImage" alt="Wedding photo" draggable="false">
+    </div>
+    <div class="photo-lightbox-nav" aria-label="Photo navigation">
+      <button id="photoLightboxPrev" type="button" aria-label="Previous photo" title="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>
+      <span class="photo-lightbox-count" id="photoLightboxCount" aria-live="polite">01 / 04</span>
+      <button id="photoLightboxNext" type="button" aria-label="Next photo" title="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+    </div>
+  </section>
+</div>
+
 <div class="rsvp-modal" id="rsvpModal" hidden>
   <div class="rsvp-backdrop" id="rsvpBackdrop" aria-hidden="true"></div>
   <section class="rsvp-dialog" id="rsvpDialog" role="dialog" aria-modal="true" aria-labelledby="rsvpHeading" tabindex="-1">
@@ -3095,6 +3202,15 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   const toggle=document.getElementById('aboutGalleryToggle');
   const toggleIcon=toggle?.querySelector('.about-gallery-toggle-icon');
   const toggleLabel=document.getElementById('aboutGalleryToggleLabel');
+  const lightbox=document.getElementById('photoLightbox');
+  const lightboxDialog=document.getElementById('photoLightboxDialog');
+  const lightboxTitle=document.getElementById('photoLightboxTitle');
+  const lightboxImage=document.getElementById('photoLightboxImage');
+  const lightboxCount=document.getElementById('photoLightboxCount');
+  const lightboxClose=document.getElementById('photoLightboxClose');
+  const lightboxPrev=document.getElementById('photoLightboxPrev');
+  const lightboxNext=document.getElementById('photoLightboxNext');
+
   if(!gallery||!stage||!prev||!next||!toggle||!toggleLabel)return;
   const sources=Array.from(gallery.querySelectorAll('.about-photo img'))
     .map(img=>img.getAttribute('src')).filter(Boolean);
@@ -3104,9 +3220,9 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   const SLIDE_MS=1150;
   const MAX_PHOTOS=20;
   const labels={
-    en:{pause:'Pause photos',play:'Resume photos',prev:'Previous photos',next:'Next photos'},
-    nl:{pause:'Pauzeer foto’s',play:'Laat foto’s wisselen',prev:'Vorige foto’s',next:'Volgende foto’s'},
-    th:{pause:'หยุดสลับรูปชั่วคราว',play:'ให้รูปสลับต่อ',prev:'รูปก่อนหน้า',next:'รูปถัดไป'}
+    en:{pause:'Pause photos',play:'Resume photos',prev:'Previous photos',next:'Next photos',view:'Enlarge photo',viewer:'Enlarged wedding photo',close:'Close photo',previous:'Previous photo',following:'Next photo',photo:'Wedding photo'},
+    nl:{pause:'Pauzeer foto’s',play:'Laat foto’s wisselen',prev:'Vorige foto’s',next:'Volgende foto’s',view:'Vergroot foto',viewer:'Vergrote trouwfoto',close:'Sluit foto',previous:'Vorige foto',following:'Volgende foto',photo:'Trouwfoto'},
+    th:{pause:'หยุดสลับรูปชั่วคราว',play:'ให้รูปสลับต่อ',prev:'รูปก่อนหน้า',next:'รูปถัดไป',view:'ขยายรูปภาพ',viewer:'ภาพงานแต่งงานแบบขยาย',close:'ปิดรูปภาพ',previous:'รูปก่อนหน้า',following:'รูปถัดไป',photo:'ภาพงานแต่งงาน'}
   };
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobile=window.matchMedia('(max-width:760px)');
@@ -3119,18 +3235,25 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   let buildId=0;
   let activeAnimations=[];
   let rows=[];
+  let lightboxOpen=false;
+  let lightboxIndex=0;
+  let lightboxReturnFocus=null;
+  let suppressGalleryClickUntil=0;
+
 
   function updateControls(){
     const lang=labels[document.documentElement.lang]||labels.en;
     toggleLabel.textContent=paused?lang.play:lang.pause;
     toggleIcon.textContent=paused?'▶':'❚❚';
     toggle.setAttribute('aria-pressed',String(paused));
+    updateLightboxLabels();
+    updatePhotoActions();
     for(const [button,label] of [[prev,lang.prev],[next,lang.next]]){
       button.setAttribute('aria-label',label);
       button.title=label;
     }
   }
-  const displayReady=()=>visible&&!document.hidden&&!paused;
+  const displayReady=()=>visible&&!document.hidden&&!paused&&!lightboxOpen;
   function syncTimer(){
     if(timer!==null){clearInterval(timer);timer=null;}
     if(displayReady())timer=setInterval(()=>step(1,false),INTERVAL_MS);
@@ -3141,6 +3264,104 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     next.disabled=value;
   }
   const sourceAt=index=>sources[((index%sources.length)+sources.length)%sources.length];
+  function updateLightboxLabels(){
+    const lang=labels[document.documentElement.lang]||labels.en;
+    if(lightboxTitle)lightboxTitle.textContent=lang.viewer;
+    for(const [button,label] of [[lightboxClose,lang.close],[lightboxPrev,lang.previous],[lightboxNext,lang.following]]){
+      if(!button)continue;
+      button.setAttribute('aria-label',label);
+      button.title=label;
+    }
+    if(lightboxImage)lightboxImage.alt=lang.photo+' '+(lightboxIndex+1);
+  }
+  function updatePhotoActions(){
+    const lang=labels[document.documentElement.lang]||labels.en;
+    rows.forEach(({track,count,start})=>{
+      [...track.children].forEach((card,i)=>{
+        card.setAttribute('role','button');
+        card.tabIndex=i<count?0:-1;
+        card.setAttribute('aria-label',lang.view+' '+(1+(start+i)%sources.length));
+      });
+    });
+  }
+  function showLightboxPhoto(index){
+    if(!lightboxImage||!sources.length)return;
+    lightboxIndex=((index%sources.length)+sources.length)%sources.length;
+    lightboxImage.src=sourceAt(lightboxIndex);
+    lightboxCount.textContent=String(lightboxIndex+1).padStart(2,'0')+' / '+String(sources.length).padStart(2,'0');
+    updateLightboxLabels();
+  }
+  function openLightbox(src,opener){
+    if(!lightbox||!lightbox.hidden)return;
+    const index=sources.indexOf(src);
+    if(index<0)return;
+    lightboxReturnFocus=opener;
+    lightboxOpen=true;
+    lightbox.hidden=false;
+    document.documentElement.classList.add('photo-lightbox-open');
+    showLightboxPhoto(index);
+    syncTimer(); // Stop autoplay until the visitor closes the viewer.
+    lightboxClose.focus({preventScroll:true});
+  }
+  function closeLightbox(){
+    if(!lightboxOpen)return;
+    lightboxOpen=false;
+    lightbox.hidden=true;
+    document.documentElement.classList.remove('photo-lightbox-open');
+    lightboxImage.removeAttribute('src');
+    syncTimer();
+    if(lightboxReturnFocus?.isConnected)lightboxReturnFocus.focus({preventScroll:true});
+    lightboxReturnFocus=null;
+  }
+  function moveLightbox(delta){
+    if(lightboxOpen)showLightboxPhoto(lightboxIndex+delta);
+  }
+  lightboxClose?.addEventListener('click',closeLightbox);
+  lightboxPrev?.addEventListener('click',()=>moveLightbox(-1));
+  lightboxNext?.addEventListener('click',()=>moveLightbox(1));
+  document.getElementById('photoLightboxBackdrop')?.addEventListener('click',closeLightbox);
+  document.addEventListener('keydown',event=>{
+    if(!lightboxOpen)return;
+    if(event.key==='Escape'){event.preventDefault();closeLightbox();}
+    else if(event.key==='ArrowLeft'){event.preventDefault();moveLightbox(-1);}
+    else if(event.key==='ArrowRight'){event.preventDefault();moveLightbox(1);}
+    else if(event.key==='Tab'){
+      const controls=[lightboxClose,lightboxPrev,lightboxNext];
+      const current=controls.indexOf(document.activeElement);
+      if(!event.shiftKey&&current===controls.length-1){event.preventDefault();controls[0].focus();}
+      else if(event.shiftKey&&(current===0||current===-1)){event.preventDefault();controls[controls.length-1].focus();}
+    }
+  });
+  // In the enlarged viewer, horizontal swipes move to the next / previous photo.
+  let lightboxSwipe=null;
+  document.getElementById('photoLightboxFrame')?.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch'||!event.isPrimary)return;
+    lightboxSwipe={id:event.pointerId,x:event.clientX,y:event.clientY};
+  },{passive:true});
+  document.getElementById('photoLightboxFrame')?.addEventListener('pointerup',event=>{
+    if(!lightboxSwipe||lightboxSwipe.id!==event.pointerId)return;
+    const dx=event.clientX-lightboxSwipe.x;
+    const dy=event.clientY-lightboxSwipe.y;
+    lightboxSwipe=null;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)moveLightbox(dx<0?1:-1);
+  },{passive:true});
+  document.getElementById('photoLightboxFrame')?.addEventListener('pointercancel',()=>{lightboxSwipe=null;},{passive:true});
+  // Event delegation survives when the sliding carousel rebuilds its photo cards.
+  gallery.addEventListener('click',event=>{
+    if(Date.now()<suppressGalleryClickUntil)return;
+    const card=event.target.closest('.about-photo');
+    if(!card||!gallery.contains(card))return;
+    const src=card.querySelector('img')?.getAttribute('src');
+    if(src)openLightbox(src,card);
+  });
+  gallery.addEventListener('keydown',event=>{
+    if(event.key!=='Enter'&&event.key!==' ')return;
+    const card=event.target.closest('.about-photo');
+    if(!card||!gallery.contains(card))return;
+    event.preventDefault();
+    const src=card.querySelector('img')?.getAttribute('src');
+    if(src)openLightbox(src,card);
+  });
   function makeCard(src){
     const figure=document.createElement('figure');
     figure.className='about-photo';
@@ -3176,6 +3397,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     gallery.classList.add('about-carousel-active');
     stage.classList.add('is-carousel-ready');
     gallery.replaceChildren(...rows.map(row=>row.viewport));
+    updatePhotoActions();
     syncTimer();
   }
   // Controleert optionele bestanden via HEAD; geen grote download van 16 foto's.
@@ -3300,6 +3522,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
         track.classList.remove('is-moving');
       });
       refreshReserve();
+      updatePhotoActions();
     }catch{
       if(token===buildId)buildRows();
     }finally{
@@ -3327,6 +3550,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     const dy=event.clientY-touchStart.y;
     touchStart=null;
     if(Math.abs(dx)>=Math.max(32,gallery.clientWidth*.11)&&Math.abs(dx)>Math.abs(dy)*1.25){
+      suppressGalleryClickUntil=Date.now()+600;
       navigate(dx<0?1:-1);
     }
   },{passive:true});
